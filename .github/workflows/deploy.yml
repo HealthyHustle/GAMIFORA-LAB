@@ -33,6 +33,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -45,6 +48,21 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Wait if legacy branch pages build is still running
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in $(seq 1 12); do
+            STATUS=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=10" \
+              | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); const r=(d.workflow_runs||[]).find(x=>x.name==='pages build and deployment'); console.log(r?r.status:'none');")
+            echo "Check $i: legacy pages build status = $STATUS"
+            if [ "$STATUS" = "none" ] || [ "$STATUS" = "completed" ]; then
+              break
+            fi
+            sleep 5
+          done
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
