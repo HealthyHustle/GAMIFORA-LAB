@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   BookOpen,
-  Bot,
   Flag,
   Lock,
   LogOut,
@@ -14,7 +13,7 @@ import {
   Star,
   UserRound,
 } from 'lucide-react'
-import { Avatar, Logo } from '../components/Avatar.tsx'
+import { Avatar, ForaAiLogo, Logo } from '../components/Avatar.tsx'
 import { GameButton } from '../components/GameButton.tsx'
 import { Parchment, ProgressBar, WoodBanner } from '../components/Panels.tsx'
 import { AchievementList, HistoryList, ProfileDialog, rankTitle } from '../components/ProfileDialog.tsx'
@@ -94,7 +93,7 @@ export default function MainboardPage() {
             <GameButton
               block
               variant="gold"
-              icon={<Bot size={20} />}
+              icon={<ForaAiLogo className="ai-btn-face" alt="" />}
               onClick={() => navigate('/ai-learning')}
               id="menu-ai-learning"
               className="btn--ai-highlight"
@@ -226,7 +225,7 @@ export default function MainboardPage() {
 
             <div className="ai-service-card__main">
               <div className="ai-service-card__icon-box" aria-hidden="true">
-                <Bot size={34} strokeWidth={2.4} />
+                <ForaAiLogo alt="" />
               </div>
               <div className="ai-service-card__content">
                 <h2 className="ai-service-card__title">FORA AI</h2>

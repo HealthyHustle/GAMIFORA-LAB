@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { AppLayout } from './components/AppLayout';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { GameProvider, useGame } from './context/GameContext';
 import { getLevel, parseLevelId } from './data/levels';
 import type { LevelKind } from './data/levels';
@@ -13,7 +15,8 @@ import LevelSelectPage from './pages/LevelSelectPage';
 import QuizPage from './pages/QuizPage';
 import PuzzlePage from './pages/PuzzlePage';
 import CelebrationPage from './pages/CelebrationPage';
-import AiLearningPage from './pages/AiLearningPage';
+
+const AiLearningPage = lazy(() => import('./pages/AiLearningPage'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useGame();
@@ -54,36 +57,55 @@ function Home() {
   return <Navigate to={user ? '/selamat-datang' : '/masuk'} replace />;
 }
 
+function PageLoader() {
+  return (
+    <main className="screen" style={{ justifyContent: 'center', color: '#fff7dc', textAlign: 'center' }}>
+      <p style={{ fontWeight: 800, fontSize: '1.1rem' }}>Memuat FORA AI…</p>
+    </main>
+  );
+}
+
 export default function App() {
   return (
-    <GameProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/masuk" element={<LoginPage />} />
-            <Route path="/selamat-datang" element={<RequireAuth><WelcomePage /></RequireAuth>} />
-            <Route path="/mainboard" element={<RequireAuth><MainboardPage /></RequireAuth>} />
-            <Route path="/ai-learning" element={<RequireAuth><AiLearningPage /></RequireAuth>} />
-            <Route path="/materi" element={<RequireAuth><MaterialsPage /></RequireAuth>} />
-            <Route path="/materi/:id" element={<RequireAuth><MaterialDetailPage /></RequireAuth>} />
-            <Route path="/level" element={<RequireAuth><LevelSelectPage /></RequireAuth>} />
-            <Route
-              path="/kuis/:level"
-              element={<RequireAuth><LevelGate kind="kuis"><QuizPage /></LevelGate></RequireAuth>}
-            />
-            <Route
-              path="/puzzle/:level"
-              element={<RequireAuth><LevelGate kind="puzzle"><PuzzlePage /></LevelGate></RequireAuth>}
-            />
-            <Route
-              path="/selamat/:level"
-              element={<RequireAuth><CelebrationGate><CelebrationPage /></CelebrationGate></RequireAuth>}
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </GameProvider>
+    <ErrorBoundary>
+      <GameProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/masuk" element={<LoginPage />} />
+              <Route path="/selamat-datang" element={<RequireAuth><WelcomePage /></RequireAuth>} />
+              <Route path="/mainboard" element={<RequireAuth><MainboardPage /></RequireAuth>} />
+              <Route
+                path="/ai-learning"
+                element={
+                  <RequireAuth>
+                    <Suspense fallback={<PageLoader />}>
+                      <AiLearningPage />
+                    </Suspense>
+                  </RequireAuth>
+                }
+              />
+              <Route path="/materi" element={<RequireAuth><MaterialsPage /></RequireAuth>} />
+              <Route path="/materi/:id" element={<RequireAuth><MaterialDetailPage /></RequireAuth>} />
+              <Route path="/level" element={<RequireAuth><LevelSelectPage /></RequireAuth>} />
+              <Route
+                path="/kuis/:level"
+                element={<RequireAuth><LevelGate kind="kuis"><QuizPage /></LevelGate></RequireAuth>}
+              />
+              <Route
+                path="/puzzle/:level"
+                element={<RequireAuth><LevelGate kind="puzzle"><PuzzlePage /></LevelGate></RequireAuth>}
+              />
+              <Route
+                path="/selamat/:level"
+                element={<RequireAuth><CelebrationGate><CelebrationPage /></CelebrationGate></RequireAuth>}
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </GameProvider>
+    </ErrorBoundary>
   );
 }

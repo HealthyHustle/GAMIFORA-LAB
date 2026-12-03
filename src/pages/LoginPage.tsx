@@ -1,25 +1,36 @@
-import { useId, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent, ChangeEvent, ReactNode, InputHTMLAttributes } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Lock, LogIn, Mail, User as UserIcon, TriangleAlert } from 'lucide-react'
-import { Logo } from '../components/Avatar.tsx'
+import { Avatar, Logo } from '../components/Avatar.tsx'
 import { GameButton } from '../components/GameButton.tsx'
 import { Parchment } from '../components/Panels.tsx'
 import { useGame } from '../context/GameContext.tsx'
 import type { FieldErrors } from '../lib/auth.ts'
 import { validateLogin } from '../lib/auth.ts'
 
+const FIELD_ORDER: Array<'email' | 'name' | 'password'> = ['email', 'name', 'password']
+
 export default function LoginPage() {
   const { user, login } = useGame()
   const navigate = useNavigate()
-  const uid = useId()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState({ email: '', name: '', password: '' })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [busy, setBusy] = useState(false)
+  const inputRefs = useRef<Record<'email' | 'name' | 'password', HTMLInputElement | null>>({
+    email: null,
+    name: null,
+    password: null,
+  })
 
   if (user) return <Navigate to="/selamat-datang" replace />
+
+  const focusFirstError = (errs: FieldErrors) => {
+    const first = FIELD_ORDER.find((k) => Boolean(errs[k]))
+    if (first) inputRefs.current[first]?.focus()
+  }
 
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -34,6 +45,7 @@ export default function LoginPage() {
     if (Object.keys(v).length) {
       setErrors(v)
       setFormError('Data belum lengkap atau belum valid. Periksa kolom yang ditandai.')
+      focusFirstError(v)
       return
     }
     setBusy(true)
@@ -42,6 +54,7 @@ export default function LoginPage() {
     if (!res.ok) {
       setErrors(res.errors)
       setFormError(res.message)
+      focusFirstError(res.errors)
       return
     }
     navigate('/selamat-datang', { replace: true })
@@ -55,22 +68,26 @@ export default function LoginPage() {
     extra?: ReactNode
   ) => (
     <div className={`field ${errors[k] ? 'field--error' : ''}`}>
-      <label htmlFor={`${uid}-${k}`}>{label}</label>
+      <label htmlFor={`login-${k}`}>{label}</label>
       <div className="field__box">
         <span className="field__icon">{icon}</span>
         <input
-          id={`${uid}-${k}`}
+          ref={(el) => {
+            inputRefs.current[k] = el
+          }}
+          id={`login-${k}`}
           name={k}
           value={form[k]}
           onChange={set(k)}
+          required
           aria-invalid={!!errors[k]}
-          aria-describedby={errors[k] ? `${uid}-${k}-err` : undefined}
+          aria-describedby={errors[k] ? `login-${k}-err` : undefined}
           {...props}
         />
         {extra}
       </div>
       {errors[k] && (
-        <p className="field__error" id={`${uid}-${k}-err`} role="alert">
+        <p className="field__error" id={`login-${k}-err`} role="alert">
           {errors[k]}
         </p>
       )}
@@ -80,25 +97,31 @@ export default function LoginPage() {
   return (
     <main className="screen screen--login">
       <div className="login__hero">
+        <Avatar mood="wave" animation="idle" className="login__avatar" alt="Karakter Fora menyapa" />
         <Logo className="logo--hero" />
       </div>
 
       <Parchment className="login__panel">
         <h1 className="display">GAMIFORA</h1>
-        <p className="login__sub">Mulai Petualangan Belajarmu!</p>
+        <p className="login__sub">Masuk untuk Memulai Petualangan Belajarmu!</p>
 
-        <form onSubmit={onSubmit} noValidate aria-label="Formulir masuk atau daftar">
-          {field('name', 'Nama Lengkap', <UserIcon size={20} />, {
-            type: 'text',
-            placeholder: 'Nama lengkap',
-            autoComplete: 'name',
-            maxLength: 40,
-          })}
+        <form onSubmit={onSubmit} noValidate aria-label="Formulir login akun GAMIFORA">
           {field('email', 'Email', <Mail size={20} />, {
             type: 'email',
             placeholder: 'nama@email.com',
-            autoComplete: 'email',
+            autoComplete: 'username',
             inputMode: 'email',
+            spellCheck: false,
+            autoCorrect: 'off',
+            autoCapitalize: 'none',
+            enterKeyHint: 'next',
+          })}
+          {field('name', 'Nama Akun', <UserIcon size={20} />, {
+            type: 'text',
+            placeholder: 'Masukkan nama akun',
+            autoComplete: 'nickname',
+            maxLength: 40,
+            enterKeyHint: 'next',
           })}
           {field(
             'password',
@@ -108,6 +131,7 @@ export default function LoginPage() {
               type: showPw ? 'text' : 'password',
               placeholder: 'Minimal 6 karakter',
               autoComplete: 'current-password',
+              enterKeyHint: 'done',
             },
             <button
               type="button"
@@ -132,10 +156,10 @@ export default function LoginPage() {
         </form>
 
         <p className="login__hint">
-          Belum punya akun? Isi data lalu tekan <strong>Masuk</strong>, akun baru dibuat otomatis.
+          Belum punya akun? Isi email, nama akun, dan password lalu tekan <strong>Masuk</strong> — akun dibuat otomatis.
         </p>
         <p className="login__note">
-          Prototipe: akun dan progres disimpan di peramban ini (LocalStorage), bukan di server. Jangan memakai password yang sama dengan akun pentingmu.
+          Progres dan XP kamu tersimpan otomatis. Jangan memakai password yang sama dengan akun pentingmu.
         </p>
       </Parchment>
     </main>

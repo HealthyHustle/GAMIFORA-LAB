@@ -1,11 +1,13 @@
 import type { AiLearningRequest, AiLearningResponse, ChatMessage } from '../types.ts'
 
+export const DEFAULT_AI_WEBHOOK_URL = 'http://localhost:5678/webhook/ai-learning-informatika'
+
 export function getAiWebhookUrl(): string {
   const envUrl = import.meta.env.VITE_AI_LEARNING_WEBHOOK_URL
   if (typeof envUrl === 'string' && envUrl.trim().length > 0) {
     return envUrl.trim()
   }
-  return ''
+  return DEFAULT_AI_WEBHOOK_URL
 }
 
 export function generateSessionId(): string {
@@ -20,12 +22,16 @@ export function resolveUserId(email?: string | null): string {
     return email.trim().toLowerCase()
   }
   const key = 'gamifora_ai_guest_id'
-  let guest = localStorage.getItem(key)
-  if (!guest) {
-    guest = `user-guest-${Math.random().toString(36).slice(2, 9)}`
-    localStorage.setItem(key, guest)
+  try {
+    let guest = localStorage.getItem(key)
+    if (!guest) {
+      guest = `user-guest-${Math.random().toString(36).slice(2, 9)}`
+      localStorage.setItem(key, guest)
+    }
+    return guest
+  } catch {
+    return `user-guest-${Math.random().toString(36).slice(2, 9)}`
   }
-  return guest
 }
 
 const SESSION_STORAGE_PREFIX = 'gamifora_ai_chat_'
@@ -64,6 +70,22 @@ export function saveStoredMessages(sessionId: string, messages: ChatMessage[]): 
   }
 }
 
+function extractReplyFromObject(obj: Record<string, unknown>): { reply: string; success: boolean } | null {
+  const candidates = [obj.reply, obj.response, obj.output, obj.text, obj.message]
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim().length > 0) {
+      return { reply: c, success: obj.success !== false }
+    }
+  }
+  if (obj.json && typeof obj.json === 'object' && obj.json !== null) {
+    return extractReplyFromObject(obj.json as Record<string, unknown>)
+  }
+  if (obj.data && typeof obj.data === 'object' && obj.data !== null) {
+    return extractReplyFromObject(obj.data as Record<string, unknown>)
+  }
+  return null
+}
+
 export async function sendAiLearningMessage(
   payload: AiLearningRequest,
   signal?: AbortSignal
@@ -91,11 +113,12 @@ export async function sendAiLearningMessage(
       signal,
     })
 
+    const rawText = await response.text().catch(() => '')
+
     if (!response.ok) {
-      const errorText = await response.text().catch(() => '')
       let parsedError = ''
       try {
-        const json = JSON.parse(errorText)
+        const json = JSON.parse(rawText)
         parsedError = json.message || json.error || ''
       } catch {
       }
@@ -107,28 +130,30 @@ export async function sendAiLearningMessage(
       }
     }
 
-    const data = await response.json()
+    if (!rawText.trim()) {
+      return {
+        success: false,
+        reply: 'Respon dari n8n kosong. Pastikan node Respond to Webhook di n8n aktif.',
+      }
+    }
 
-    if (typeof data === 'object' && data !== null) {
-      const textContent =
-        typeof data.reply === 'string'
-          ? data.reply
-          : typeof data.response === 'string'
-          ? data.response
-          : typeof data.message === 'string'
-          ? data.message
-          : typeof data.output === 'string'
-          ? data.output
-          : typeof data.text === 'string'
-          ? data.text
-          : ''
+    try {
+      const data: unknown = JSON.parse(rawText)
+      const target = Array.isArray(data) ? data[0] : data
 
-      if (textContent) {
-        return {
-          success: data.success !== false,
-          reply: textContent,
+      if (typeof target === 'string' && target.trim().length > 0) {
+        return { success: true, reply: target }
+      }
+
+      if (typeof target === 'object' && target !== null) {
+        const extracted = extractReplyFromObject(target as Record<string, unknown>)
+        if (extracted) {
+          return extracted
         }
       }
+    } catch {
+      // Plain text response from n8n webhook
+      return { success: true, reply: rawText.trim() }
     }
 
     return {
@@ -146,7 +171,7 @@ export async function sendAiLearningMessage(
     const message = err instanceof Error ? err.message : String(err)
     return {
       success: false,
-      reply: `Tidak dapat terhubung ke server n8n (${url}). Pastikan backend n8n aktif dan siap menerima webhook POST. Detail: ${message}`,
+      reply: `Tidak dapat terhubung ke server n8n (${url}). Pastikan backend n8n aktif, CORS diizinkan, dan siap menerima webhook POST. Detail: ${message}`,
     }
   }
 }

@@ -18,14 +18,14 @@ export function normalizeEmail(email: string): string {
 
 export function validateLogin(input: LoginInput): FieldErrors {
   const errors: FieldErrors = {};
-  const name = input.name.trim();
-  if (!name) errors.name = 'Nama lengkap wajib diisi.';
-  else if (name.length < 2) errors.name = 'Nama lengkap minimal 2 karakter.';
-  else if (name.length > 40) errors.name = 'Nama lengkap maksimal 40 karakter.';
-
   const email = input.email.trim();
   if (!email) errors.email = 'Email wajib diisi.';
   else if (!EMAIL_RE.test(email)) errors.email = 'Format email tidak valid. Contoh: nama@email.com';
+
+  const name = input.name.trim();
+  if (!name) errors.name = 'Nama akun wajib diisi.';
+  else if (name.length < 2) errors.name = 'Nama akun minimal 2 karakter.';
+  else if (name.length > 40) errors.name = 'Nama akun maksimal 40 karakter.';
 
   if (!input.password) errors.password = 'Password wajib diisi.';
   else if (input.password.length < 6) errors.password = 'Password minimal 6 karakter.';

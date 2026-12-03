@@ -2,8 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bot,
-  BrainCircuit,
   Check,
   Copy,
   Plus,
@@ -14,7 +12,7 @@ import {
   AlertCircle,
   Lightbulb,
 } from 'lucide-react';
-import { Logo } from '../components/Avatar';
+import { ForaAiLogo, Logo } from '../components/Avatar';
 import { AiMarkdownRenderer } from '../components/AiMarkdownRenderer';
 import { useGame } from '../context/GameContext';
 import {
@@ -229,7 +227,7 @@ export default function AiLearningPage() {
 
           <div className="ai-header__brand">
             <div className="ai-header__avatar" aria-hidden="true">
-              <Bot size={22} strokeWidth={2.4} />
+              <ForaAiLogo alt="" />
             </div>
             <div className="ai-header__meta">
               <div className="ai-header__title-row">
@@ -251,8 +249,8 @@ export default function AiLearningPage() {
                   {!webhookUrl
                     ? 'Belum Dikonfigurasi (URL Webhook Kosong)'
                     : connectionStatus === 'online'
-                    ? import.meta.env.DEV && webhookUrl.includes('localhost')
-                      ? 'Siap Membantu (n8n Lokal DEV)'
+                    ? webhookUrl.includes('localhost')
+                      ? 'Siap Membantu (n8n Lokal)'
                       : 'Siap Membantu (n8n Webhook)'
                     : 'Koneksi Terganggu'}
                 </span>
@@ -281,7 +279,7 @@ export default function AiLearningPage() {
           <div className="ai-welcome">
             <div className="ai-welcome__hero">
               <div className="ai-welcome__icon-halo">
-                <BrainCircuit size={48} className="ai-welcome__icon" />
+                <ForaAiLogo alt="Wajah karakter FORA AI" />
               </div>
               <span className="ai-welcome__tag">
                 <Sparkles size={14} /> Asisten Pembelajaran Informatika Interaktif
@@ -356,7 +354,7 @@ export default function AiLearningPage() {
                       </div>
                     ) : (
                       <div className="ai-avatar ai-avatar--bot">
-                        <Bot size={20} />
+                        <ForaAiLogo alt="" />
                       </div>
                     )}
                   </div>
@@ -431,7 +429,7 @@ export default function AiLearningPage() {
               <div className="ai-message-row ai-message-row--assistant">
                 <div className="ai-avatar-wrap" aria-hidden="true">
                   <div className="ai-avatar ai-avatar--bot ai-avatar--pulse">
-                    <Bot size={20} />
+                    <ForaAiLogo alt="" />
                   </div>
                 </div>
                 <div className="ai-bubble-wrap">

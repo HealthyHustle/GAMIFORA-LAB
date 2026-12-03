@@ -1,16 +1,37 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import Prism from 'prismjs'
-import 'prismjs/components/prism-python'
-import 'prismjs/components/prism-javascript'
-import 'prismjs/components/prism-typescript'
-import 'prismjs/components/prism-css'
-import 'prismjs/components/prism-json'
-import 'prismjs/components/prism-bash'
-import 'prismjs/components/prism-sql'
-import 'prismjs/components/prism-c'
-import 'prismjs/components/prism-cpp'
-import 'prismjs/components/prism-java'
+
+let grammarsPromise: Promise<void> | null = null
+
+function ensurePrismGrammars(): Promise<void> {
+  if (grammarsPromise) return grammarsPromise
+  if (typeof globalThis !== 'undefined') {
+    ;(globalThis as unknown as { Prism?: typeof Prism }).Prism = Prism
+  }
+  grammarsPromise = (async () => {
+    try {
+      await import('prismjs/components/prism-clike')
+      await Promise.allSettled([
+        import('prismjs/components/prism-python'),
+        import('prismjs/components/prism-javascript'),
+        import('prismjs/components/prism-typescript'),
+        import('prismjs/components/prism-css'),
+        import('prismjs/components/prism-json'),
+        import('prismjs/components/prism-bash'),
+        import('prismjs/components/prism-sql'),
+        import('prismjs/components/prism-c').then(() => import('prismjs/components/prism-cpp')),
+        import('prismjs/components/prism-java'),
+      ])
+    } catch {
+    }
+  })()
+  return grammarsPromise
+}
+
+function escapeHtml(raw: string): string {
+  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
 
 interface AiCodeBlockProps {
   language?: string
@@ -19,26 +40,34 @@ interface AiCodeBlockProps {
 
 export function AiCodeBlock({ language = 'text', code }: AiCodeBlockProps) {
   const [copied, setCopied] = useState(false)
+  const [grammarsReady, setGrammarsReady] = useState(false)
 
   const normalizedLang = (language || 'text').toLowerCase()
 
+  useEffect(() => {
+    let active = true
+    void ensurePrismGrammars().then(() => {
+      if (active) setGrammarsReady(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const highlightedHtml = useMemo(() => {
     try {
-      const grammar = Prism.languages[normalizedLang] || Prism.languages.text || Prism.languages.plain
+      const grammar =
+        (grammarsReady ? Prism.languages[normalizedLang] : Prism.languages[normalizedLang]) ||
+        Prism.languages.text ||
+        Prism.languages.plain
       if (grammar) {
         return Prism.highlight(code, grammar, normalizedLang)
       }
     } catch {
-      return code
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
+      return escapeHtml(code)
     }
-    return code
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-  }, [code, normalizedLang])
+    return escapeHtml(code)
+  }, [code, normalizedLang, grammarsReady])
 
   const handleCopy = async () => {
     try {
@@ -90,4 +119,3 @@ export function AiCodeBlock({ language = 'text', code }: AiCodeBlockProps) {
     </div>
   )
 }
-

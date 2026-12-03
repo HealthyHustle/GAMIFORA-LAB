@@ -42,19 +42,42 @@ export function saveUser(record: UserRecord): void {
   write(KEY_USERS, users);
 }
 
+function readSessionKey<T>(key: string): T | null {
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionKey(key: string, value: unknown): boolean {
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function loadSession(): User | null {
-  const email = read<string>(KEY_SESSION);
+  try {
+    window.localStorage.removeItem(KEY_SESSION);
+  } catch {
+  }
+  const email = readSessionKey<string>(KEY_SESSION);
   if (!email) return null;
   const rec = loadUsers()[email];
   return rec ? { name: rec.name, email: rec.email } : null;
 }
 
 export function saveSession(email: string): void {
-  write(KEY_SESSION, email);
+  writeSessionKey(KEY_SESSION, email);
 }
 
 export function clearSession(): void {
   try {
+    window.sessionStorage.removeItem(KEY_SESSION);
     window.localStorage.removeItem(KEY_SESSION);
   } catch {
   }

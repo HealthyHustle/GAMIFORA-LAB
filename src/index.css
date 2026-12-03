@@ -383,6 +383,22 @@ button {
   animation: idle 3.6s ease-in-out infinite;
 }
 
+.avatar--cheer .avatar__body {
+  animation: cheer 1.8s ease-in-out infinite;
+}
+
+@keyframes cheer {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-2.5deg);
+  }
+  70% {
+    transform: translateY(-4px) rotate(2.5deg);
+  }
+}
+
 .avatar--jump .avatar__body {
   animation: jump 1.15s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
 }
@@ -1150,18 +1166,19 @@ button {
 
 .login__hero {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  gap: 0.4rem;
   position: relative;
   z-index: 2;
-  margin-bottom: -22px;
+  margin-bottom: -18px;
   padding-inline: 8px;
   width: 100%;
 }
 
 .login__avatar {
-  height: clamp(150px, 27vh, 250px);
-  width: clamp(100px, 17vh, 160px);
+  height: clamp(135px, 23vh, 210px);
+  width: clamp(72px, 12vh, 110px);
 }
 
 .login__panel {
@@ -3379,17 +3396,35 @@ button {
 
 .ai-service-card__icon-box {
   flex: none;
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 20px;
+  overflow: hidden;
   background: linear-gradient(135deg, #1f4d1f 0%, #14351a 100%);
   color: var(--gold-300);
-  border: 3px solid var(--forest-700);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  border: 3px solid var(--gold-500);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   transition: transform 0.3s ease;
+}
+
+.ai-face-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ai-btn-face {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--wood-900);
+  object-fit: cover;
+  display: block;
+  flex: none;
 }
 
 .board-card--ai:hover .ai-service-card__icon-box {
@@ -3518,9 +3553,10 @@ button {
 }
 
 .ai-header__avatar {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
+  overflow: hidden;
   background: linear-gradient(135deg, #2f6a24, #1f4d1f);
   color: var(--gold-300);
   border: 2px solid var(--gold-500);
@@ -3693,9 +3729,10 @@ button {
 }
 
 .ai-welcome__icon-halo {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   border-radius: 28px;
+  overflow: hidden;
   background: linear-gradient(135deg, #1f4d1f 0%, #14351a 100%);
   border: 3.5px solid var(--gold-500);
   display: flex;
@@ -3887,9 +3924,10 @@ button {
 }
 
 .ai-avatar--bot {
+  overflow: hidden;
   background: linear-gradient(135deg, #1f4d1f, #14351a);
   color: var(--gold-300);
-  border-color: var(--forest-700);
+  border-color: var(--gold-500);
 }
 
 .ai-avatar--pulse {

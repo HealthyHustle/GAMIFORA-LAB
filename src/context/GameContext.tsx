@@ -7,6 +7,7 @@ import type { SubmitExtra } from '../lib/progress';
 import { clearSession, loadProgress, loadSession, resetProgress, saveProgress } from '../lib/storage';
 import type { LastResult, LevelId, Progress, User } from '../types';
 import { createEmptyProgress } from '../lib/progress';
+import { syncPlayerToSpreadsheet } from '../lib/sheetSync';
 
 interface GameContextValue {
   user: User | null;
@@ -43,6 +44,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const p = loadProgress(res.user.email);
       progressRef.current = p;
       setProgress(p);
+      syncPlayerToSpreadsheet(res.user, p, 'login');
     }
     return res;
   }, []);
@@ -68,6 +70,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (level: LevelId, score: number, extra?: SubmitExtra) => {
       const { progress: next, result } = applyResult(progressRef.current, level, score, extra);
       commit(next);
+      if (userRef.current) {
+        syncPlayerToSpreadsheet(userRef.current, next, 'progress');
+      }
       return result;
     },
     [commit],
@@ -78,6 +83,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const fresh = resetProgress(userRef.current.email);
     progressRef.current = fresh;
     setProgress(fresh);
+    syncPlayerToSpreadsheet(userRef.current, fresh, 'reset');
   }, []);
 
   const value = useMemo<GameContextValue>(
