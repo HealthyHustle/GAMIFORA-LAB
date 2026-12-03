@@ -1,6 +1,7 @@
 import type { AiLearningRequest, AiLearningResponse, ChatMessage } from '../types.ts'
 
-export const DEFAULT_AI_WEBHOOK_URL = 'http://localhost:5678/webhook/ai-learning-informatika'
+export const DEFAULT_AI_WEBHOOK_URL =
+  'https://tree-discusses-nickel-shortcuts.trycloudflare.com/webhook/ai-learning-informatika'
 
 export function getAiWebhookUrl(): string {
   const envUrl = import.meta.env.VITE_AI_LEARNING_WEBHOOK_URL
