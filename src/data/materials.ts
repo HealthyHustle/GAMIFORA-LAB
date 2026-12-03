@@ -26,7 +26,7 @@ export const MATERIALS: readonly Material[] = [
     id: 1,
     title: 'Dasar-Dasar Informatika',
     short: 'Pengertian, data, informasi, dan peran informatika.',
-    image: '/assets/icon_informatika.png',
+    image: `${import.meta.env.BASE_URL}assets/icon_informatika.png`,
     accent: '#f59e0b',
     intro:
       'Pernahkah kamu membuka aplikasi peta untuk mencari jalan, atau mengirim pesan kepada teman? Semua itu bisa terjadi berkat informatika.',
@@ -96,7 +96,7 @@ export const MATERIALS: readonly Material[] = [
     id: 2,
     title: 'Perangkat Keras dan Perangkat Lunak',
     short: 'Hardware, software, contoh, dan perbedaannya.',
-    image: '/assets/icon_hardware.png',
+    image: `${import.meta.env.BASE_URL}assets/icon_hardware.png`,
     accent: '#3b82f6',
     intro:
       'Komputer seperti tubuh dan pikiran manusia. Ada bagian yang bisa disentuh, dan ada "otak" yang memberi perintah. Keduanya harus bekerja bersama.',
@@ -162,7 +162,7 @@ export const MATERIALS: readonly Material[] = [
     id: 3,
     title: 'Jaringan Komputer dan Internet',
     short: 'Jaringan, internet, browser, mesin pencari, manfaat dan risiko.',
-    image: '/assets/icon_internet.png',
+    image: `${import.meta.env.BASE_URL}assets/icon_internet.png`,
     accent: '#0ea5e9',
     intro:
       'Saat kamu menonton video atau mengirim pesan ke teman di kota lain, ada jaringan besar yang bekerja di belakang layar.',
@@ -225,7 +225,7 @@ export const MATERIALS: readonly Material[] = [
     id: 4,
     title: 'Keamanan Digital',
     short: 'Password kuat, data pribadi, phishing, etika, dan cek informasi.',
-    image: '/assets/icon_security.png',
+    image: `${import.meta.env.BASE_URL}assets/icon_security.png`,
     accent: '#16a34a',
     intro:
       'Di dunia digital, data pribadimu sangat berharga. Mari belajar menjaganya seperti kamu menjaga harta karun di hutan petualangan!',
@@ -310,7 +310,7 @@ export const MATERIALS: readonly Material[] = [
     id: 5,
     title: 'Algoritma dan Logika',
     short: 'Urutan instruksi, input-proses-output, percabangan, pengulangan.',
-    image: '/assets/icon_algorithm.png',
+    image: `${import.meta.env.BASE_URL}assets/icon_algorithm.png`,
     accent: '#8b5cf6',
     intro:
       'Setiap pagi kamu sudah memakai algoritma: bangun, mandi, sarapan, lalu berangkat. Langkah-langkah itu punya urutan yang jelas.',

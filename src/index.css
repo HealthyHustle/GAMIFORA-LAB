@@ -120,14 +120,15 @@ button {
 .forest-bg__image {
   position: absolute;
   inset: -2%;
-  background: url('/assets/forest_wide.webp') center / cover no-repeat;
+  display: block;
   animation: bg-drift 40s ease-in-out infinite alternate;
 }
 
-@media (orientation: portrait) {
-  .forest-bg__image {
-    background-image: url('/assets/forest_tall.webp');
-  }
+.forest-bg__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .forest-bg__rays {
@@ -1168,7 +1169,7 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   position: relative;
   z-index: 2;
   margin-bottom: -18px;
@@ -1176,9 +1177,14 @@ button {
   width: 100%;
 }
 
+.login__hero .logo--hero {
+  margin-inline: 0;
+}
+
 .login__avatar {
-  height: clamp(135px, 23vh, 210px);
-  width: clamp(72px, 12vh, 110px);
+  height: clamp(135px, 23vh, 195px);
+  width: clamp(72px, 12vh, 102px);
+  flex: none;
 }
 
 .login__panel {

@@ -3,22 +3,35 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description"
     content="GAMIFORA website gamifikasi belajar informatika untuk siswa SMP. Belajar, bermain, dan taklukkan tantangan di hutan petualangan!" />
   <meta name="theme-color" content="#2f5d1c" />
   <title>GAMIFORA Petualangan Belajar Informatika</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background-color: #0d2410;
+    }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="preload" as="image" href="/assets/forest_wide.webp" media="(orientation: landscape)" />
-  <link rel="preload" as="image" href="/assets/forest_tall.webp" media="(orientation: portrait)" />
+  <link rel="preload" as="image" href="./assets/forest_wide.webp" media="(orientation: landscape)" />
+  <link rel="preload" as="image" href="./assets/forest_tall.webp" media="(orientation: portrait)" />
 </head>
 
 <body>
   <div id="root"></div>
+  <noscript>
+    <p style="color:#fff7dc;font-family:sans-serif;text-align:center;padding:2rem;">
+      Aktifkan JavaScript di peramban kamu untuk menjalankan GAMIFORA.
+    </p>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

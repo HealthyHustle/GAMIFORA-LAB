@@ -1,7 +1,9 @@
 export type Mood = 'wave' | 'cheer' | 'jump' | 'pose1' | 'pose2' | 'pose3' | 'pose4'
 
-const CHARACTER_SRC = '/assets/fora_character.png'
-export const FORA_AI_FACE_SRC = '/assets/fora_ai_face.png'
+const BASE = import.meta.env.BASE_URL
+const CHARACTER_SRC = `${BASE}assets/fora_character.png`
+export const FORA_AI_FACE_SRC = `${BASE}assets/fora_ai_face.png`
+const LOGO_SRC = `${BASE}assets/logo.png`
 
 interface AvatarProps {
   mood?: Mood
@@ -48,7 +50,7 @@ export function ForaAiLogo({
 }
 
 export function Logo({ className = '' }: { className?: string }) {
-  return <img className={`logo ${className}`} src="/assets/logo.png" alt="Logo GAMIFORA" draggable={false} />
+  return <img className={`logo ${className}`} src={LOGO_SRC} alt="Logo GAMIFORA" draggable={false} />
 }
 
 export function Frog() {

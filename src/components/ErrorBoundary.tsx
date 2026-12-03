@@ -25,7 +25,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReload = () => {
-    window.location.href = '/masuk';
+    window.location.hash = '#/masuk';
+    window.location.reload();
   };
 
   handleResetSession = () => {
@@ -33,7 +34,8 @@ export class ErrorBoundary extends Component<Props, State> {
       window.sessionStorage.clear();
     } catch {
     }
-    window.location.href = '/masuk';
+    window.location.hash = '#/masuk';
+    window.location.reload();
   };
 
   render() {

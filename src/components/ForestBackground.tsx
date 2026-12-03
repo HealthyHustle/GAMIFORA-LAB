@@ -1,5 +1,9 @@
 import { useId } from 'react'
 
+const BASE = import.meta.env.BASE_URL
+const FOREST_WIDE = `${BASE}assets/forest_wide.webp`
+const FOREST_TALL = `${BASE}assets/forest_tall.webp`
+
 const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   left: (i * 37 + 11) % 100,
   top: (i * 53 + 7) % 90,
@@ -40,7 +44,10 @@ function Leaf({ hue }: { hue: number }) {
 export function ForestBackground({ bright = false }: { bright?: boolean }) {
   return (
     <div className={`forest-bg ${bright ? 'forest-bg--bright' : ''}`} aria-hidden="true">
-      <div className="forest-bg__image" />
+      <picture className="forest-bg__image">
+        <source media="(orientation: portrait)" srcSet={FOREST_TALL} />
+        <img className="forest-bg__img" src={FOREST_WIDE} alt="" draggable={false} />
+      </picture>
       <div className="forest-bg__rays" />
       <div className="forest-bg__vignette" />
       {FIREFLIES.map((f, i) => (
